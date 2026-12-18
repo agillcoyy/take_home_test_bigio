@@ -2,6 +2,7 @@ import type { Request, Response } from 'express'
 import { createTicket, deleteTicket, findAllTickets, findTicket, updateTicket } from '../models/ticket.model.ts'
 import { isPriority, isStatus, isText } from '../validation.ts'
 import { badRequest, created, noContent, notFound, ok } from '../views/response.ts'
+import { userExists } from '../models/user.model.ts'
 
 type Params = { id: string }
 
@@ -20,7 +21,8 @@ export function storeTicket(req: Request, res: Response) {
   if (!isText(title)) return badRequest(res, 'Judul wajib diisi')
   if (typeof description !== 'string') return badRequest(res, 'Deskripsi tidak valid')
   if (!isPriority(priority)) return badRequest(res, 'Priority tidak valid')
-
+  if (assigneeId !== null && (typeof assigneeId !== 'number' || !userExists(assigneeId)))
+    return badRequest(res, 'Assignee tidak valid')
   created(res, createTicket({ title, description, priority, assigneeId }))
 }
 
@@ -30,7 +32,8 @@ export function replaceTicket(req: Request<Params>, res: Response) {
   if (typeof description !== 'string') return badRequest(res, 'Deskripsi tidak valid')
   if (!isStatus(status)) return badRequest(res, 'Status tidak valid')
   if (!isPriority(priority)) return badRequest(res, 'Priority tidak valid')
-
+  if (assigneeId !== null && (typeof assigneeId !== 'number' || !userExists(assigneeId)))
+    return badRequest(res, 'Assignee tidak valid')
   const ticket = updateTicket(Number(req.params.id), { title, description, status, priority, assigneeId })
   if (!ticket) return notFound(res)
   ok(res, ticket)
