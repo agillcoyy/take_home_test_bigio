@@ -8,6 +8,7 @@ export type User = {
   id: number
   name: string
   email: string
+  passwordHash?: string
 }
 
 export type Ticket = {

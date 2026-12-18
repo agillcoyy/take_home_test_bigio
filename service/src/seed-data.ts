@@ -1,10 +1,12 @@
 import type { Comment, Database, Priority, Status, Ticket, User } from './types.ts'
+import { hashPassword } from './auth.ts'
 
+const defaultHash = hashPassword('password123')
 const users: User[] = [
-  { id: 1, name: 'Andi Pratama', email: 'andi@contoh.test' },
-  { id: 2, name: 'Sari Wulandari', email: 'sari@contoh.test' },
-  { id: 3, name: 'Budi Santoso', email: 'budi@contoh.test' },
-  { id: 4, name: 'Dewi Lestari', email: 'dewi@contoh.test' }
+  { id: 1, name: 'Andi Pratama', email: 'andi@contoh.test', passwordHash: defaultHash },
+  { id: 2, name: 'Sari Wulandari', email: 'sari@contoh.test', passwordHash: defaultHash },
+  { id: 3, name: 'Budi Santoso', email: 'budi@contoh.test', passwordHash: defaultHash },
+  { id: 4, name: 'Dewi Lestari', email: 'dewi@contoh.test', passwordHash: defaultHash }
 ]
 
 // Waktu relatif terhadap hari ini. `time` ditulis dalam WIB (UTC+7).
