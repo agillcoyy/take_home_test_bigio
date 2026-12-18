@@ -14,7 +14,8 @@ export function EditTicketForm({ initialTicket, users }: { initialTicket: Ticket
 
   function save(event: FormEvent) {
     event.preventDefault()
-    fetcher.submit({ intent: 'update', ticket }, { method: 'post', encType: 'application/json' })
+    const { title, description, priority, assigneeId } = ticket
+    fetcher.submit({ intent: 'update', ticket: { title, description, priority, assigneeId } }, { method: 'post', encType: 'application/json' })
   }
 
   return (
