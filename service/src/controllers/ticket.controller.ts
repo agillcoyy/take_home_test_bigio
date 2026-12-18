@@ -27,14 +27,16 @@ export function storeTicket(req: Request, res: Response) {
 }
 
 export function replaceTicket(req: Request<Params>, res: Response) {
-  const { title, description, status, priority, assigneeId } = req.body ?? {}
+  const { title, description, status, priority, assigneeId = null } = req.body ?? {}
   if (!isText(title)) return badRequest(res, 'Judul wajib diisi')
   if (typeof description !== 'string') return badRequest(res, 'Deskripsi tidak valid')
-  if (!isStatus(status)) return badRequest(res, 'Status tidak valid')
+  if (status !== undefined && !isStatus(status)) return badRequest(res, 'Status tidak valid')
   if (!isPriority(priority)) return badRequest(res, 'Priority tidak valid')
   if (assigneeId !== null && (typeof assigneeId !== 'number' || !userExists(assigneeId)))
     return badRequest(res, 'Assignee tidak valid')
-  const ticket = updateTicket(Number(req.params.id), { title, description, status, priority, assigneeId })
+
+  const changes = { title, description, priority, assigneeId, ...(status !== undefined ? { status } : {}) }
+  const ticket = updateTicket(Number(req.params.id), changes)
   if (!ticket) return notFound(res)
   ok(res, ticket)
 }
