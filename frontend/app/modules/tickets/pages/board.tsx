@@ -15,7 +15,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   const { intent, id, ...data } = Object.fromEntries(await request.formData())
 
   try {
-    if (intent === 'create') await api('/tickets', 'POST', { ...data, assigneeId: data.assigneeId || null })
+    if (intent === 'create') await api('/tickets', 'POST', { ...data, assigneeId: data.assigneeId ? Number(data.assigneeId) : null })
     if (intent === 'status') await api(`/tickets/${id}/status`, 'PATCH', data)
     if (intent === 'delete') await api(`/tickets/${id}`, 'DELETE')
     return { error: null }
