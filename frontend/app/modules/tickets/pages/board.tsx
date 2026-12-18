@@ -27,8 +27,18 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 export default function Board({ loaderData }: Route.ComponentProps) {
   const { tickets, users } = loaderData
   const [assigneeFilter, setAssigneeFilter] = useState<number | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
 
-  const visibleTickets = assigneeFilter === null ? tickets : tickets.filter((t) => t.assigneeId === assigneeFilter)
+  const query = searchQuery.trim().toLowerCase()
+  const visibleTickets = tickets.filter((t) => {
+    const matchAssignee = assigneeFilter === null || t.assigneeId === assigneeFilter
+    const matchSearch =
+      !query ||
+      t.title.toLowerCase().includes(query) ||
+      t.description.toLowerCase().includes(query) ||
+      `#${t.id}`.includes(query)
+    return matchAssignee && matchSearch
+  })
 
   return (
     <>
@@ -46,6 +56,22 @@ export default function Board({ loaderData }: Route.ComponentProps) {
         </select>
       </label>
 
+      <div className='mb-4 flex flex-wrap gap-3'>
+        <label className='max-w-72 flex-1'>
+          Cari tiket
+          <input
+            type='search'
+            placeholder='Cari judul, deskripsi, atau #id...'
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </label>
+        <label className='max-w-60'>
+          Assignee
+          {/* ...select assignee yang sudah ada... */}
+        </label>
+      </div>
+
       <div className='grid grid-cols-[repeat(4,minmax(220px,1fr))] items-start gap-3 overflow-x-auto'>
         {STATUSES.map((status) => {
           const columnTickets = visibleTickets.filter((t) => t.status === status)
@@ -61,6 +87,8 @@ export default function Board({ loaderData }: Route.ComponentProps) {
           )
         })}
       </div>
+
+
     </>
   )
 }
