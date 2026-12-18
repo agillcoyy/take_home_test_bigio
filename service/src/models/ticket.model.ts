@@ -26,9 +26,11 @@ export function updateTicket(id: number, changes: TicketChanges): Ticket | undef
   return ticket
 }
 
+//letak kesalahan
 export function deleteTicket(id: number): boolean {
   const db = readDb()
   const index = db.tickets.findIndex((t) => t.id === id)
+  db.comments = db.comments.filter((c) => c.ticketId !== id)
   if (index === -1) return false
   db.tickets.splice(index, 1)
   writeDb(db)
