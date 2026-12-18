@@ -1,6 +1,7 @@
-import { isRouteErrorResponse, Link, Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router'
+import { isRouteErrorResponse, Link, Links, Meta, Outlet, Scripts, ScrollRestoration, useNavigate } from 'react-router'
 import type { Route } from './+types/root'
 import './app.css'
+import { getCurrentUser, clearAuth } from './shared/api'
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -23,6 +24,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  const user = getCurrentUser()
+  const navigate = useNavigate()
+
+  function logout() {
+    clearAuth()
+    navigate('/login')
+  }
+
   return (
     <>
       <header className='bg-gray-800 px-5 py-3'>
@@ -31,23 +40,15 @@ export default function App() {
         </Link>
       </header>
       <main className='p-5'>
+        {user && (
+          <div className='mb-4 flex items-center justify-between border-b border-gray-200 pb-2 text-sm'>
+            <span>Login sebagai <strong>{user.name}</strong></span>
+            <button type='button' className='btn-secondary' onClick={logout}>Logout</button>
+          </div>
+        )}
         <Outlet />
       </main>
     </>
   )
 }
 
-export function HydrateFallback() {
-  return <p className='p-5'>Memuat…</p>
-}
-
-export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  const message = isRouteErrorResponse(error) ? 'Halaman tidak ditemukan' : error instanceof Error ? error.message : 'Terjadi kesalahan'
-
-  return (
-    <div className='p-5'>
-      <p role='alert'>{message}</p>
-      <a href='/'>Kembali ke papan</a>
-    </div>
-  )
-}

@@ -3,10 +3,9 @@ import { useFetcher } from 'react-router'
 import type { clientAction } from '../../tickets/pages/ticket-detail'
 import type { User } from '../../users/types'
 
-export function CommentForm({ users }: { users: User[] }) {
+export function CommentForm({ users: _users }: { users: User[] }) {
   const fetcher = useFetcher<typeof clientAction>()
   const textRef = useRef<HTMLTextAreaElement>(null)
-  const [authorId, setAuthorId] = useState(users[0].id)
   const [body, setBody] = useState('')
 
   useEffect(() => {
@@ -16,21 +15,11 @@ export function CommentForm({ users }: { users: User[] }) {
   function send(event: FormEvent) {
     event.preventDefault()
     if (!body.trim()) return textRef.current?.focus()
-    fetcher.submit({ intent: 'comment', authorId, body }, { method: 'post', encType: 'application/json' })
+    fetcher.submit({ intent: 'comment', body }, { method: 'post', encType: 'application/json' })
   }
 
   return (
     <form className='grid gap-3' onSubmit={send}>
-      <label>
-        Penulis
-        <select value={authorId} onChange={(e) => setAuthorId(Number(e.target.value))}>
-          {users.map((user) => (
-            <option key={user.id} value={user.id}>
-              {user.name}
-            </option>
-          ))}
-        </select>
-      </label>
       <label>
         Komentar
         <textarea ref={textRef} rows={3} required value={body} onChange={(e) => setBody(e.target.value)} />

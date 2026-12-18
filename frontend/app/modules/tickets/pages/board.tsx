@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { api } from '../../../shared/api'
 import type { User } from '../../users/types'
 import { NewTicketForm } from '../components/new-ticket-form'
 import { TicketCard } from '../components/ticket-card'
 import { STATUSES, type Ticket } from '../types'
 import type { Route } from './+types/board'
+import { api, getCurrentUser } from '../../../shared/api'
 
 export async function clientLoader() {
   const [tickets, users] = await Promise.all([api<Ticket[]>('/tickets'), api<User[]>('/users')])
@@ -28,6 +28,7 @@ export default function Board({ loaderData }: Route.ComponentProps) {
   const { tickets, users } = loaderData
   const [assigneeFilter, setAssigneeFilter] = useState<number | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
+  const currentUser = getCurrentUser()
 
   const query = searchQuery.trim().toLowerCase()
   const visibleTickets = tickets.filter((t) => {
@@ -66,10 +67,16 @@ export default function Board({ loaderData }: Route.ComponentProps) {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </label>
-        <label className='max-w-60'>
-          Assignee
-          {/* ...select assignee yang sudah ada... */}
-        </label>
+
+        {currentUser && (
+          <button
+            type='button'
+            className='btn-secondary self-end'
+            onClick={() => setAssigneeFilter(assigneeFilter === currentUser.id ? null : currentUser.id)}
+          >
+            {assigneeFilter === currentUser.id ? 'Tampilkan Semua' : 'Tiket Saya'}
+          </button>
+        )}
       </div>
 
       <div className='grid grid-cols-[repeat(4,minmax(220px,1fr))] items-start gap-3 overflow-x-auto'>
