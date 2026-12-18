@@ -34,4 +34,5 @@ export type Database = {
   users: User[]
   tickets: Ticket[]
   comments: Comment[]
+  lastTicketId?: number
 }
