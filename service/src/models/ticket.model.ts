@@ -11,7 +11,9 @@ export const findTicket = (id: number) => readDb().tickets.find((t) => t.id === 
 export function createTicket(data: NewTicket): Ticket {
   const db = readDb()
   const now = new Date().toISOString()
-  const ticket: Ticket = { id: nextId(db.tickets), ...data, status: 'New', createdAt: now, updatedAt: now }
+  const id = Math.max(db.lastTicketId ?? 0, ...db.tickets.map((t) => t.id)) + 1
+  db.lastTicketId = id
+  const ticket: Ticket = { id, ...data, status: 'New', createdAt: now, updatedAt: now }
   db.tickets.push(ticket)
   writeDb(db)
   return ticket
@@ -30,9 +32,10 @@ export function updateTicket(id: number, changes: TicketChanges): Ticket | undef
 export function deleteTicket(id: number): boolean {
   const db = readDb()
   const index = db.tickets.findIndex((t) => t.id === id)
-  db.comments = db.comments.filter((c) => c.ticketId !== id)
   if (index === -1) return false
+  db.lastTicketId = Math.max(db.lastTicketId ?? 0, id)
   db.tickets.splice(index, 1)
+  db.comments = db.comments.filter((c) => c.ticketId !== id)
   writeDb(db)
   return true
 }
