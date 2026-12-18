@@ -6,6 +6,7 @@ import type { User } from '../../users/types'
 import { EditTicketForm } from '../components/edit-ticket-form'
 import type { Ticket } from '../types'
 import type { Route } from './+types/ticket-detail'
+import { formatLocalDate } from '../../../shared/date'
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const [ticket, comments, users] = await Promise.all([api<Ticket>(`/tickets/${params.id}`), api<Comment[]>(`/tickets/${params.id}/comments`), api<User[]>('/users')])
@@ -34,7 +35,7 @@ export default function TicketDetail({ loaderData }: Route.ComponentProps) {
     <div className='mx-auto max-w-2xl'>
       <Link to='/'>← Kembali ke papan</Link>
       <p className='meta'>
-        Tiket #{ticket.id} · Dibuat {ticket.createdAt.slice(0, 10)} · Diperbarui {ticket.updatedAt.slice(0, 10)}
+        Tiket #{ticket.id} · Dibuat {formatLocalDate(ticket.createdAt)} · Diperbarui {formatLocalDate(ticket.updatedAt)}
       </p>
 
       <EditTicketForm key={ticket.id} initialTicket={ticket} users={users} />
