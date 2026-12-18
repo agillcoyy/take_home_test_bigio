@@ -47,7 +47,7 @@ export function NewTicketForm({ users }: { users: User[] }) {
           <label>
             Assignee
             <select name='assigneeId'>
-              <option value=''>Belum ditentukan</option>
+              <option value=''>Otomatis (beban kerja merata)</option>
               {users.map((user) => (
                 <option key={user.id} value={user.id}>
                   {user.name}

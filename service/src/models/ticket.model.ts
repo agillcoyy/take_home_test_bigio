@@ -36,3 +36,26 @@ export function deleteTicket(id: number): boolean {
   writeDb(db)
   return true
 }
+
+export function pickLeastLoadedAssignee(): number | null {
+  const db = readDb()
+  if (db.users.length === 0) return null
+
+  const activeCounts = new Map<number, number>(db.users.map((u) => [u.id, 0]))
+  for (const ticket of db.tickets) {
+    if (ticket.status !== 'Done' && ticket.assigneeId !== null) {
+      activeCounts.set(ticket.assigneeId, (activeCounts.get(ticket.assigneeId) ?? 0) + 1)
+    }
+  }
+
+  let bestUserId = db.users[0].id
+  let minCount = activeCounts.get(bestUserId) ?? 0
+  for (const user of db.users) {
+    const count = activeCounts.get(user.id) ?? 0
+    if (count < minCount) {
+      minCount = count
+      bestUserId = user.id
+    }
+  }
+  return bestUserId
+}
