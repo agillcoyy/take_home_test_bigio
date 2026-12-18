@@ -3,6 +3,7 @@ import { createTicket, deleteTicket, findAllTickets, findTicket, updateTicket } 
 import { isPriority, isStatus, isText } from '../validation.ts'
 import { badRequest, created, noContent, notFound, ok } from '../views/response.ts'
 import { userExists } from '../models/user.model.ts'
+import { pickLeastLoadedAssignee } from '../models/ticket.model.ts'
 
 type Params = { id: string }
 
@@ -23,7 +24,8 @@ export function storeTicket(req: Request, res: Response) {
   if (!isPriority(priority)) return badRequest(res, 'Priority tidak valid')
   if (assigneeId !== null && (typeof assigneeId !== 'number' || !userExists(assigneeId)))
     return badRequest(res, 'Assignee tidak valid')
-  created(res, createTicket({ title, description, priority, assigneeId }))
+  const finalAssigneeId = assigneeId ?? pickLeastLoadedAssignee()
+  created(res, createTicket({ title, description, priority, assigneeId: finalAssigneeId }))
 }
 
 export function replaceTicket(req: Request<Params>, res: Response) {

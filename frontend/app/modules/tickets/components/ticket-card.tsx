@@ -30,7 +30,7 @@ export function TicketCard({ ticket, users }: { ticket: Ticket; users: User[] })
         <span className={`mr-1.5 inline-block rounded px-1.5 ${PRIORITY_STYLES[ticket.priority]}`}>{ticket.priority}</span>
         {assignee?.name ?? 'Belum ada assignee'}
       </p>
-      //yg dirubah
+
       <p className='meta'>Dibuat {formatLocalDate(ticket.createdAt)}</p>
       <div className='flex justify-between gap-2'>
         <select aria-label={`Status ${ticket.title}`} value={ticket.status} onChange={(e) => changeStatus(e.target.value)}>
